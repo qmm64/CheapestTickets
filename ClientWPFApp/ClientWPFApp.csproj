@@ -9,7 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\CheapestTickets.Client.Core\CheapestTickets.Client.Core.csproj" />
+    <ProjectReference Include="..\CheapestTickets.ClientCore\CheapestTickets.ClientCore.csproj" />
     <ProjectReference Include="..\CheapestTickets.Shared\CheapestTickets.Shared.csproj" />
   </ItemGroup>
 
