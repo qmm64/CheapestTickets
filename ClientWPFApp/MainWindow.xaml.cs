@@ -90,6 +90,11 @@ namespace ClientWPFApp
                 FlightErrorMessageTextBlock.Text = "Выберите аэропорты вылета и прилёта.";
                 return false;
             }
+            if (origin == destination)
+            {
+                FlightErrorMessageTextBlock.Text = "Аэропорты вылета и прилёта должны отличаться.";
+                return false;
+            }
 
             DateOnly? departureDate = null;
 
@@ -259,8 +264,7 @@ namespace ClientWPFApp
             {
                 FlightInput flightInput = _flightInputs[i];
 
-                if (string.IsNullOrWhiteSpace(flightInput.Origin) ||
-                    string.IsNullOrWhiteSpace(flightInput.Destination))
+                if (string.IsNullOrWhiteSpace(flightInput.Origin) || string.IsNullOrWhiteSpace(flightInput.Destination) || flightInput.Origin == flightInput.Destination)
                     return false;
 
                 if (i < _flightInputs.Count - 1)
