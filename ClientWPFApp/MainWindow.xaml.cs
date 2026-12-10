@@ -1,6 +1,7 @@
 ﻿using CheapestTickets.ClientCore.Services;
 using CheapestTickets.Shared.Models;
 using ClientWPFApp.Models;
+using ClientWPFApp.Services;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -197,9 +198,9 @@ namespace ClientWPFApp
 
             try
             {
-                request = CreateFlightRequest();
+                request = FlightRequestBuilder.Build(_flightInputs, _firstDepartureDate, _daysToSearch);
             }
-            catch (InvalidOperationException)
+            catch (ArgumentException)
             {
                 DaysToSearchErrorMessageTextBlock.Text = "Не удалось сформировать запрос. Проверьте введённые данные.";
                 return;
@@ -225,60 +226,6 @@ namespace ClientWPFApp
                 StartCalculationButton.IsEnabled = true;
                 NewRequestButton.Visibility = Visibility.Visible;
             }
-        }
-
-
-        private FlightRequest CreateFlightRequest()
-        {
-            if (!ValidateFlightInputs())
-                throw new InvalidOperationException("Данные запроса некорректны.");
-
-            List<FlightRoute> routes = new();
-            DateOnly currentDate = _firstDepartureDate!.Value;
-
-            for (int i = 0; i < _flightInputs.Count; i++)
-            {
-                FlightInput flightInput = _flightInputs[i];
-
-                routes.Add(new FlightRoute(flightInput.Origin, flightInput.Destination, currentDate));
-
-                if (i < _flightInputs.Count - 1)
-                    currentDate = currentDate.AddDays(flightInput.DaysToStay!.Value);
-            }
-
-            return new FlightRequest(routes, _daysToSearch);
-        }
-
-        private bool ValidateFlightInputs()
-        {
-            if (_flightCount <= 0 || _flightInputs.Count != _flightCount)
-                return false;
-
-            if (!_firstDepartureDate.HasValue || _firstDepartureDate.Value < DateOnly.FromDateTime(DateTime.Today))
-                return false;
-
-            if (_daysToSearch <= 0)
-                return false;
-
-            for (int i = 0; i < _flightInputs.Count; i++)
-            {
-                FlightInput flightInput = _flightInputs[i];
-
-                if (string.IsNullOrWhiteSpace(flightInput.Origin) || string.IsNullOrWhiteSpace(flightInput.Destination) || flightInput.Origin == flightInput.Destination)
-                    return false;
-
-                if (i < _flightInputs.Count - 1)
-                {
-                    if (!flightInput.DaysToStay.HasValue || flightInput.DaysToStay.Value < 0)
-                        return false;
-                }
-                else if (flightInput.DaysToStay.HasValue)
-                {
-                    return false;
-                }
-            }
-
-            return true;
         }
 
         private void DisplayResult(FlightResponse? response)
