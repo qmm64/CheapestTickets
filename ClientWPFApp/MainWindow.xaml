@@ -9,7 +9,7 @@
         WindowStartupLocation="CenterScreen">
 
     <Grid Margin="25">
-        <Grid x:Name="FlightCountPage" Visibility="Collapsed">
+        <Grid x:Name="FlightCountPage" Visibility="Visible">
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="350">
                 <TextBlock Text="Количество перелётов" FontSize="20" Margin="0,0,0,12"/>
 
@@ -18,11 +18,11 @@
 
                 <TextBlock x:Name="ErrorMessageTextBlock" Foreground="Red" TextWrapping="Wrap" Margin="0,0,0,10"/>
 
-                <Button Content="Далее" Width="100" Height="30" HorizontalAlignment="Right"/>
+                <Button Content="Далее" Width="100" Height="30" HorizontalAlignment="Right" Click="NextFromFlightCountButton_Click"/>
             </StackPanel>
         </Grid>
 
-        <Grid x:Name="FlightPage" Visibility="Visible">
+        <Grid x:Name="FlightPage" Visibility="Collapsed">
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="350">
                 <TextBlock x:Name="FlightTitleTextBlock" Text="Перелёт X" FontSize="20" Margin="0,0,0,20"/>
                 
