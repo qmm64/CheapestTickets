@@ -6,7 +6,7 @@ namespace ClientWPFApp.Services
 {
     internal static class FlightRequestBuilder
     {
-        public static FlightRequest Build(List<FlightInput> flightInputs, DateOnly? firstDepartureDate, int daysToSearch)
+        public static FlightRequest Build(IReadOnlyList<FlightInput> flightInputs, DateOnly? firstDepartureDate, int daysToSearch)
         {
             Validate(flightInputs, firstDepartureDate, daysToSearch);
 
@@ -26,7 +26,7 @@ namespace ClientWPFApp.Services
             return new FlightRequest(routes, daysToSearch);
         }
 
-        private static void Validate(List<FlightInput> flightInputs, DateOnly? firstDepartureDate, int daysToSearch)
+        private static void Validate(IReadOnlyList<FlightInput> flightInputs, DateOnly? firstDepartureDate, int daysToSearch)
         {
             if (flightInputs == null || flightInputs.Count == 0)
                 throw new ArgumentException("Список перелётов пуст.");
