@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using ClientWPFApp.Models;
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -16,6 +17,11 @@ namespace ClientWPFApp
     /// </summary>
     public partial class MainWindow : Window
     {
+        private int _flightCount;
+        private DateOnly? _firstDepartureDate;
+        private List<FlightInput> _flightInputs = new();
+        private int _daysToSearch;
+
         public MainWindow()
         {
             InitializeComponent();
