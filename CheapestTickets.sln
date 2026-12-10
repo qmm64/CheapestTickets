@@ -11,8 +11,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CheapestTickets.Shared", "C
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ClientWPFApp", "ClientWPFApp\ClientWPFApp.csproj", "{97A6A6C3-147B-413B-8616-E65A418C5944}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CheapestTickets.Client.Core", "CheapestTickets.Client.Core\CheapestTickets.Client.Core.csproj", "{DA0AACAE-91C4-4AD3-BB1E-20CB34FDE6C7}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CheapestTickets.ClientCore", "CheapestTickets.ClientCore\CheapestTickets.ClientCore.csproj", "{7969756D-166E-4FD2-A2D4-23580432F66E}"
 EndProject
 Global
@@ -37,10 +35,6 @@ Global
 		{97A6A6C3-147B-413B-8616-E65A418C5944}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{97A6A6C3-147B-413B-8616-E65A418C5944}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{97A6A6C3-147B-413B-8616-E65A418C5944}.Release|Any CPU.Build.0 = Release|Any CPU
-		{DA0AACAE-91C4-4AD3-BB1E-20CB34FDE6C7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{DA0AACAE-91C4-4AD3-BB1E-20CB34FDE6C7}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{DA0AACAE-91C4-4AD3-BB1E-20CB34FDE6C7}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{DA0AACAE-91C4-4AD3-BB1E-20CB34FDE6C7}.Release|Any CPU.Build.0 = Release|Any CPU
 		{7969756D-166E-4FD2-A2D4-23580432F66E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{7969756D-166E-4FD2-A2D4-23580432F66E}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{7969756D-166E-4FD2-A2D4-23580432F66E}.Release|Any CPU.ActiveCfg = Release|Any CPU
