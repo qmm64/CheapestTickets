@@ -1,4 +1,5 @@
-﻿using CheapestTickets.Shared.Models;
+﻿using CheapestTickets.ClientCore.Services;
+using CheapestTickets.Shared.Models;
 using ClientWPFApp.Models;
 using System.Text;
 using System.Windows;
@@ -23,6 +24,7 @@ namespace ClientWPFApp
         private DateOnly? _firstDepartureDate;
         private List<FlightInput> _flightInputs = new();
         private int _daysToSearch;
+        private readonly Client _client = new();
 
         public MainWindow()
         {
@@ -174,7 +176,8 @@ namespace ClientWPFApp
             LoadCurrentFlightInput();
         }
 
-        private void StartCalculationButton_Click(object sender, RoutedEventArgs e)
+
+        private async void StartCalculationButton_Click(object sender, RoutedEventArgs e)
         {
             if (!int.TryParse(DaysToSearchTextBox.Text, out int daysToSearch) || daysToSearch <= 0)
             {
@@ -196,7 +199,29 @@ namespace ClientWPFApp
                 DaysToSearchErrorMessageTextBlock.Text = "Не удалось сформировать запрос. Проверьте введённые данные.";
                 return;
             }
+
+            DaysToSearchPage.Visibility = Visibility.Collapsed;
+            ResultPage.Visibility = Visibility.Visible;
+            ResultTextBlock.Text = "Выполняется расчёт...";
+            NewRequestButton.Visibility = Visibility.Collapsed;
+            StartCalculationButton.IsEnabled = false;
+
+            try
+            {
+                FlightResponse? response = await _client.SendRequestAsync(request);
+                DisplayResult(response);
+            }
+            catch (Exception ex)
+            {
+                ResultTextBlock.Text = $"Не удалось выполнить запрос к серверу.\n{ex.Message}";
+            }
+            finally
+            {
+                StartCalculationButton.IsEnabled = true;
+                NewRequestButton.Visibility = Visibility.Visible;
+            }
         }
+
 
         private FlightRequest CreateFlightRequest()
         {
@@ -250,6 +275,57 @@ namespace ClientWPFApp
             }
 
             return true;
+        }
+
+        private void DisplayResult(FlightResponse? response)
+        {
+            if (response == null)
+            {
+                ResultTextBlock.Text = "Сервер не вернул ответ.";
+                return;
+            }
+
+            if (response.Error != null && response.Error.Type != ErrorType.None)
+            {
+                ResultTextBlock.Text = response.Error.Message;
+                return;
+            }
+
+            if (response.MinPrice.HasValue)
+            {
+                ResultTextBlock.Text = $"Минимальная цена: {response.MinPrice.Value:N0}\n" + $"Дата вылета: {response.MinDate ?? "не указана"}";
+                return;
+            }
+
+            ResultTextBlock.Text = "Подходящих билетов не найдено.";
+        }
+
+        private void NewRequestButton_Click(object sender, RoutedEventArgs e)
+        {
+            _flightCount = 0;
+            _currentFlightIndex = 0;
+            _firstDepartureDate = null;
+            _flightInputs.Clear();
+            _daysToSearch = 0;
+
+            FlightCountTextBox.Clear();
+            ErrorMessageTextBlock.Text = string.Empty;
+            FlightErrorMessageTextBlock.Text = string.Empty;
+            DaysToSearchTextBox.Clear();
+            DaysToSearchErrorMessageTextBlock.Text = string.Empty;
+            ResultTextBlock.Text = "Производится расчёт...";
+
+            DepartureAirportComboBox.SelectedIndex = -1;
+            ArrivalAirportComboBox.SelectedIndex = -1;
+            DepartureDatePicker.SelectedDate = null;
+            DaysToStayTextBox.Clear();
+
+            ResultPage.Visibility = Visibility.Collapsed;
+            FlightPage.Visibility = Visibility.Collapsed;
+            DaysToSearchPage.Visibility = Visibility.Collapsed;
+            FlightCountPage.Visibility = Visibility.Visible;
+
+            NewRequestButton.Visibility = Visibility.Collapsed;
         }
 
     }
