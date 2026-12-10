@@ -25,11 +25,12 @@ namespace ClientWPFApp
         private DateOnly? _firstDepartureDate;
         private List<FlightInput> _flightInputs = new();
         private int _daysToSearch;
-        private readonly Client _client = new();
+        private readonly FlightCalculationService _calculationService = new(new Client());
 
         public MainWindow()
         {
             InitializeComponent();
+            _calculationService.StateChanged += CalculationService_StateChanged;
         }
 
         private void InitializeFlightInputs(int flightCount)
@@ -206,25 +207,14 @@ namespace ClientWPFApp
                 return;
             }
 
-            DaysToSearchPage.Visibility = Visibility.Collapsed;
-            ResultPage.Visibility = Visibility.Visible;
-            ResultTextBlock.Text = "Выполняется расчёт...";
-            NewRequestButton.Visibility = Visibility.Collapsed;
-            StartCalculationButton.IsEnabled = false;
-
             try
             {
-                FlightResponse? response = await _client.SendRequestAsync(request);
+                FlightResponse? response = await _calculationService.CalculateAsync(request);
                 DisplayResult(response);
             }
             catch (Exception ex)
             {
                 ResultTextBlock.Text = $"Не удалось выполнить запрос к серверу.\n{ex.Message}";
-            }
-            finally
-            {
-                StartCalculationButton.IsEnabled = true;
-                NewRequestButton.Visibility = Visibility.Visible;
             }
         }
 
@@ -279,5 +269,24 @@ namespace ClientWPFApp
             NewRequestButton.Visibility = Visibility.Collapsed;
         }
 
+        private void CalculationService_StateChanged(object? sender, CalculationStateChangedEventArgs e)
+        {
+            switch (e.State)
+            {
+                case CalculationState.Started:
+                    DaysToSearchPage.Visibility = Visibility.Collapsed;
+                    ResultPage.Visibility = Visibility.Visible;
+                    ResultTextBlock.Text = "Производится расчёт...";
+                    NewRequestButton.Visibility = Visibility.Collapsed;
+                    StartCalculationButton.IsEnabled = false;
+                    break;
+
+                case CalculationState.Completed:
+                case CalculationState.Failed:
+                    StartCalculationButton.IsEnabled = true;
+                    NewRequestButton.Visibility = Visibility.Visible;
+                    break;
+            }
+        }
     }
 }
