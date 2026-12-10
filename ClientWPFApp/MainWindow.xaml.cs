@@ -76,50 +76,16 @@ namespace ClientWPFApp
             string? origin = DepartureAirportComboBox.SelectedValue as string;
             string? destination = ArrivalAirportComboBox.SelectedValue as string;
 
-            if (string.IsNullOrWhiteSpace(origin) || string.IsNullOrWhiteSpace(destination))
+            bool isValid = FlightInputValidator.TryValidate(origin, destination, _flightInputManager.IsFirstFlight, _flightInputManager.IsLastFlight,
+                DepartureDatePicker.SelectedDate, DaysToStayTextBox.Text, out DateOnly? departureDate, out int? daysToStay, out string errorMessage);
+
+            if (!isValid)
             {
-                FlightErrorMessageTextBlock.Text = "Выберите аэропорты вылета и прилёта.";
+                FlightErrorMessageTextBlock.Text = errorMessage;
                 return false;
             }
-            if (origin == destination)
-            {
-                FlightErrorMessageTextBlock.Text = "Аэропорты вылета и прилёта должны отличаться.";
-                return false;
-            }
 
-            DateOnly? departureDate = null;
-
-            if (_flightInputManager.IsFirstFlight)
-            {
-                if (DepartureDatePicker.SelectedDate == null)
-                {
-                    FlightErrorMessageTextBlock.Text = "Выберите дату вылета.";
-                    return false;
-                }
-
-                departureDate = DateOnly.FromDateTime(DepartureDatePicker.SelectedDate.Value);
-
-                if (departureDate < DateOnly.FromDateTime(DateTime.Today))
-                {
-                    FlightErrorMessageTextBlock.Text = "Дата вылета не может быть раньше сегодняшнего дня.";
-                    return false;
-                }
-            }
-
-            int? daysToStay = null;
-
-            if (!_flightInputManager.IsLastFlight)
-            {
-                if (!int.TryParse(DaysToStayTextBox.Text, out int days) || days < 0)
-                {
-                    FlightErrorMessageTextBlock.Text = "Введите целое число дней пребывания, не меньше нуля.";
-                    return false;
-                }
-
-                daysToStay = days;
-            }
-
-            _flightInputManager.SaveCurrentInput(origin, destination, daysToStay, departureDate);
+            _flightInputManager.SaveCurrentInput(origin!, destination!, daysToStay, departureDate);
 
             FlightErrorMessageTextBlock.Text = string.Empty;
             return true;
