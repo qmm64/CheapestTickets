@@ -20,10 +20,7 @@ namespace ClientWPFApp
     /// </summary>
     public partial class MainWindow : Window
     {
-        private int _flightCount;
-        private int _currentFlightIndex;
-        private DateOnly? _firstDepartureDate;
-        private List<FlightInput> _flightInputs = new();
+        private readonly FlightInputManager _flightInputManager = new();
         private int _daysToSearch;
         private readonly FlightCalculationService _calculationService = new(new Client());
 
@@ -33,25 +30,13 @@ namespace ClientWPFApp
             _calculationService.StateChanged += CalculationService_StateChanged;
         }
 
-        private void InitializeFlightInputs(int flightCount)
-        {
-            _flightCount = flightCount;
-            _currentFlightIndex = 0;
-            _firstDepartureDate = null;
-            _daysToSearch = 0;
-            _flightInputs = Enumerable.Range(0, flightCount).Select(_ => new FlightInput()).ToList();
-
-            UpdateFlightTitle();
-            LoadCurrentFlightInput();
-        }
-
         private void UpdateFlightTitle()
         {
-            FlightTitleTextBlock.Text = $"Перелёт {_currentFlightIndex + 1}";
+            FlightTitleTextBlock.Text = $"Перелёт {_flightInputManager.CurrentFlightIndex + 1}";
 
-            DepartureDatePanel.Visibility = _currentFlightIndex == 0 ? Visibility.Visible : Visibility.Collapsed;
+            DepartureDatePanel.Visibility = _flightInputManager.IsFirstFlight ? Visibility.Visible : Visibility.Collapsed;
 
-            DaysToStayPanel.Visibility = _currentFlightIndex < _flightCount - 1 ? Visibility.Visible : Visibility.Collapsed;
+            DaysToStayPanel.Visibility = !_flightInputManager.IsLastFlight ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void NextFromFlightCountButton_Click(object sender, RoutedEventArgs e)
@@ -64,7 +49,11 @@ namespace ClientWPFApp
 
             ErrorMessageTextBlock.Text = string.Empty;
 
-            InitializeFlightInputs(flightCount);
+            _flightInputManager.Initialize(flightCount);
+            _daysToSearch = 0;
+
+            UpdateFlightTitle();
+            LoadCurrentFlightInput();
 
             FlightCountPage.Visibility = Visibility.Collapsed;
             FlightPage.Visibility = Visibility.Visible;
@@ -72,12 +61,12 @@ namespace ClientWPFApp
 
         private void LoadCurrentFlightInput()
         {
-            FlightInput flightInput = _flightInputs[_currentFlightIndex];
+            FlightInput flightInput = _flightInputManager.CurrentFlightInput;
 
             DepartureAirportComboBox.SelectedValue = flightInput.Origin;
             ArrivalAirportComboBox.SelectedValue = flightInput.Destination;
             DaysToStayTextBox.Text = flightInput.DaysToStay?.ToString() ?? string.Empty;
-            DepartureDatePicker.SelectedDate = _firstDepartureDate?.ToDateTime(TimeOnly.MinValue);
+            DepartureDatePicker.SelectedDate = _flightInputManager.FirstDepartureDate?.ToDateTime(TimeOnly.MinValue);
 
             FlightErrorMessageTextBlock.Text = string.Empty;
         }
@@ -100,7 +89,7 @@ namespace ClientWPFApp
 
             DateOnly? departureDate = null;
 
-            if (_currentFlightIndex == 0)
+            if (_flightInputManager.IsFirstFlight)
             {
                 if (DepartureDatePicker.SelectedDate == null)
                 {
@@ -119,7 +108,7 @@ namespace ClientWPFApp
 
             int? daysToStay = null;
 
-            if (_currentFlightIndex < _flightCount - 1)
+            if (!_flightInputManager.IsLastFlight)
             {
                 if (!int.TryParse(DaysToStayTextBox.Text, out int days) || days < 0)
                 {
@@ -130,13 +119,7 @@ namespace ClientWPFApp
                 daysToStay = days;
             }
 
-            FlightInput flightInput = _flightInputs[_currentFlightIndex];
-            flightInput.Origin = origin;
-            flightInput.Destination = destination;
-            flightInput.DaysToStay = daysToStay;
-
-            if (departureDate.HasValue)
-                _firstDepartureDate = departureDate;
+            _flightInputManager.SaveCurrentInput(origin, destination, daysToStay, departureDate);
 
             FlightErrorMessageTextBlock.Text = string.Empty;
             return true;
@@ -147,9 +130,8 @@ namespace ClientWPFApp
             if (!TrySaveCurrentFlightInput())
                 return;
 
-            if (_currentFlightIndex < _flightCount - 1)
+            if (_flightInputManager.MoveNext())
             {
-                _currentFlightIndex++;
                 UpdateFlightTitle();
                 LoadCurrentFlightInput();
             }
@@ -162,14 +144,13 @@ namespace ClientWPFApp
 
         private void BackFlightButton_Click(object sender, RoutedEventArgs e)
         {
-            if (_currentFlightIndex == 0)
+            if (!_flightInputManager.MovePrevious())
             {
                 FlightPage.Visibility = Visibility.Collapsed;
                 FlightCountPage.Visibility = Visibility.Visible;
                 return;
             }
 
-            _currentFlightIndex--;
             UpdateFlightTitle();
             LoadCurrentFlightInput();
         }
@@ -199,7 +180,7 @@ namespace ClientWPFApp
 
             try
             {
-                request = FlightRequestBuilder.Build(_flightInputs, _firstDepartureDate, _daysToSearch);
+                request = FlightRequestBuilder.Build(_flightInputManager.FlightInputs, _flightInputManager.FirstDepartureDate, _daysToSearch);
             }
             catch (ArgumentException)
             {
@@ -243,10 +224,7 @@ namespace ClientWPFApp
 
         private void NewRequestButton_Click(object sender, RoutedEventArgs e)
         {
-            _flightCount = 0;
-            _currentFlightIndex = 0;
-            _firstDepartureDate = null;
-            _flightInputs.Clear();
+            _flightInputManager.Reset();
             _daysToSearch = 0;
 
             FlightCountTextBox.Clear();
