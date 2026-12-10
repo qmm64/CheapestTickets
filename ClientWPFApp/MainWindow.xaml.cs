@@ -163,5 +163,28 @@ namespace ClientWPFApp
             UpdateFlightTitle();
             LoadCurrentFlightInput();
         }
+
+        private void BackFromDaysToSearchButton_Click(object sender, RoutedEventArgs e)
+        {
+            DaysToSearchPage.Visibility = Visibility.Collapsed;
+            FlightPage.Visibility = Visibility.Visible;
+
+            UpdateFlightTitle();
+            LoadCurrentFlightInput();
+        }
+
+        private void StartCalculationButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (!int.TryParse(DaysToSearchTextBox.Text, out int daysToSearch) || daysToSearch <= 0)
+            {
+                DaysToSearchErrorMessageTextBlock.Text = "Введите целое число дней больше нуля.";
+                return;
+            }
+
+            _daysToSearch = daysToSearch;
+            DaysToSearchErrorMessageTextBlock.Text = string.Empty;
+        }
+
+
     }
 }

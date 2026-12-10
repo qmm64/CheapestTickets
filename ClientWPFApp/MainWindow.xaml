@@ -78,8 +78,8 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <Button Grid.Column="0" Content="Назад" Width="100" Height="30" HorizontalAlignment="Left"/>
-                    <Button Grid.Column="1" Content="Начать расчёт" Width="120" Height="30" HorizontalAlignment="Right"/>
+                    <Button Grid.Column="0" Content="Назад" Width="100" Height="30" HorizontalAlignment="Left"  Click="BackFromDaysToSearchButton_Click"/>
+                    <Button Grid.Column="1" Content="Начать расчёт" Width="120" Height="30" HorizontalAlignment="Right" Click="StartCalculationButton_Click"/>
                 </Grid>
             </StackPanel>
         </Grid>
