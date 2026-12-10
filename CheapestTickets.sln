@@ -1,13 +1,17 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
-VisualStudioVersion = 18.2.11415.280 d18.0
+VisualStudioVersion = 18.2.11415.280
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CheapestTickets.Server", "ConsoleApp1\CheapestTickets.Server.csproj", "{52114987-3A5A-4F89-A09E-03922B981E1E}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CheapestTickets.Client", "CheapestTickets.Client\CheapestTickets.Client.csproj", "{8AFD1861-FCAF-4F09-B61A-3A419558B96A}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CheapestTickets.Shared", "CheapestTickets.Shared\CheapestTickets.Shared.csproj", "{C2A1EA9B-7FA6-4BB2-8133-07256243ED69}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ClientWPFApp", "ClientWPFApp\ClientWPFApp.csproj", "{97A6A6C3-147B-413B-8616-E65A418C5944}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CheapestTickets.ClientCore", "CheapestTickets.ClientCore\CheapestTickets.ClientCore.csproj", "{7969756D-166E-4FD2-A2D4-23580432F66E}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -27,6 +31,14 @@ Global
 		{C2A1EA9B-7FA6-4BB2-8133-07256243ED69}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C2A1EA9B-7FA6-4BB2-8133-07256243ED69}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C2A1EA9B-7FA6-4BB2-8133-07256243ED69}.Release|Any CPU.Build.0 = Release|Any CPU
+		{97A6A6C3-147B-413B-8616-E65A418C5944}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{97A6A6C3-147B-413B-8616-E65A418C5944}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{97A6A6C3-147B-413B-8616-E65A418C5944}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{97A6A6C3-147B-413B-8616-E65A418C5944}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7969756D-166E-4FD2-A2D4-23580432F66E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7969756D-166E-4FD2-A2D4-23580432F66E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7969756D-166E-4FD2-A2D4-23580432F66E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7969756D-166E-4FD2-A2D4-23580432F66E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

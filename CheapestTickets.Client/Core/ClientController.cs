@@ -21,7 +21,7 @@ namespace CheapestTickets.Client.Core
             {
                 var routes = FlightBuilder.AddFlights();
                 int days = RequestHandler.GetCount("Введите количество дней");
-                var client = new Services.Client();
+                var client = new ClientCore.Services.Client();
                 var request = new FlightRequest(routes, days);
                 var response = await client.SendRequestAsync(request);
                 ui.DisplayResponse(response);
