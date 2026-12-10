@@ -37,6 +37,7 @@ namespace ClientWPFApp
             _flightInputs = Enumerable.Range(0, flightCount).Select(_ => new FlightInput()).ToList();
 
             UpdateFlightTitle();
+            LoadCurrentFlightInput();
         }
 
         private void UpdateFlightTitle()
@@ -62,6 +63,105 @@ namespace ClientWPFApp
 
             FlightCountPage.Visibility = Visibility.Collapsed;
             FlightPage.Visibility = Visibility.Visible;
+        }
+
+        private void LoadCurrentFlightInput()
+        {
+            FlightInput flightInput = _flightInputs[_currentFlightIndex];
+
+            DepartureAirportComboBox.SelectedValue = flightInput.Origin;
+            ArrivalAirportComboBox.SelectedValue = flightInput.Destination;
+            DaysToStayTextBox.Text = flightInput.DaysToStay?.ToString() ?? string.Empty;
+            DepartureDatePicker.SelectedDate = _firstDepartureDate?.ToDateTime(TimeOnly.MinValue);
+
+            FlightErrorMessageTextBlock.Text = string.Empty;
+        }
+
+        private bool TrySaveCurrentFlightInput()
+        {
+            string? origin = DepartureAirportComboBox.SelectedValue as string;
+            string? destination = ArrivalAirportComboBox.SelectedValue as string;
+
+            if (string.IsNullOrWhiteSpace(origin) || string.IsNullOrWhiteSpace(destination))
+            {
+                FlightErrorMessageTextBlock.Text = "Выберите аэропорты вылета и прилёта.";
+                return false;
+            }
+
+            DateOnly? departureDate = null;
+
+            if (_currentFlightIndex == 0)
+            {
+                if (DepartureDatePicker.SelectedDate == null)
+                {
+                    FlightErrorMessageTextBlock.Text = "Выберите дату вылета.";
+                    return false;
+                }
+
+                departureDate = DateOnly.FromDateTime(DepartureDatePicker.SelectedDate.Value);
+
+                if (departureDate < DateOnly.FromDateTime(DateTime.Today))
+                {
+                    FlightErrorMessageTextBlock.Text = "Дата вылета не может быть раньше сегодняшнего дня.";
+                    return false;
+                }
+            }
+
+            int? daysToStay = null;
+
+            if (_currentFlightIndex < _flightCount - 1)
+            {
+                if (!int.TryParse(DaysToStayTextBox.Text, out int days) || days < 0)
+                {
+                    FlightErrorMessageTextBlock.Text = "Введите целое число дней пребывания, не меньше нуля.";
+                    return false;
+                }
+
+                daysToStay = days;
+            }
+
+            FlightInput flightInput = _flightInputs[_currentFlightIndex];
+            flightInput.Origin = origin;
+            flightInput.Destination = destination;
+            flightInput.DaysToStay = daysToStay;
+
+            if (departureDate.HasValue)
+                _firstDepartureDate = departureDate;
+
+            FlightErrorMessageTextBlock.Text = string.Empty;
+            return true;
+        }
+
+        private void NextFlightButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (!TrySaveCurrentFlightInput())
+                return;
+
+            if (_currentFlightIndex < _flightCount - 1)
+            {
+                _currentFlightIndex++;
+                UpdateFlightTitle();
+                LoadCurrentFlightInput();
+            }
+            else
+            {
+                FlightPage.Visibility = Visibility.Collapsed;
+                DaysToSearchPage.Visibility = Visibility.Visible;
+            }
+        }
+
+        private void BackFlightButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_currentFlightIndex == 0)
+            {
+                FlightPage.Visibility = Visibility.Collapsed;
+                FlightCountPage.Visibility = Visibility.Visible;
+                return;
+            }
+
+            _currentFlightIndex--;
+            UpdateFlightTitle();
+            LoadCurrentFlightInput();
         }
     }
 }

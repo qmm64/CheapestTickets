@@ -27,17 +27,17 @@
                 <TextBlock x:Name="FlightTitleTextBlock" Text="Перелёт X" FontSize="20" Margin="0,0,0,20"/>
                 
                 <TextBlock Text="Аэропорт вылета" Margin="0,0,0,5"/>
-                <ComboBox x:Name="DepartureAirportComboBox" Height="28" Margin="0,0,0,15">
-                    <ComboBoxItem Content="OVB — Новосибирск"/>
-                    <ComboBoxItem Content="SVO — Москва"/>
-                    <ComboBoxItem Content="LED — Санкт-Петербург"/>
+                <ComboBox x:Name="DepartureAirportComboBox" SelectedValuePath="Tag" Height="28" Margin="0,0,0,15">
+                    <ComboBoxItem Content="OVB — Новосибирск" Tag="OVB"/>
+                    <ComboBoxItem Content="SVO — Москва" Tag="SVO"/>
+                    <ComboBoxItem Content="LED — Санкт-Петербург" Tag="LED"/>
                 </ComboBox>
-                
+
                 <TextBlock Text="Аэропорт прилёта" Margin="0,0,0,5"/>
-                <ComboBox x:Name="ArrivalAirportComboBox" Height="28" Margin="0,0,0,15">
-                    <ComboBoxItem Content="OVB — Новосибирск"/>
-                    <ComboBoxItem Content="SVO — Москва"/>
-                    <ComboBoxItem Content="LED — Санкт-Петербург"/>
+                <ComboBox x:Name="ArrivalAirportComboBox" SelectedValuePath="Tag" Height="28" Margin="0,0,0,15">
+                    <ComboBoxItem Content="OVB — Новосибирск" Tag="OVB"/>
+                    <ComboBoxItem Content="SVO — Москва" Tag="SVO"/>
+                    <ComboBoxItem Content="LED — Санкт-Петербург" Tag="LED"/>
                 </ComboBox>
                 
                 <StackPanel x:Name="DepartureDatePanel">
@@ -57,9 +57,9 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    
-                    <Button Grid.Column="0" Content="Назад" Width="100" Height="30" HorizontalAlignment="Left"/>
-                    <Button Grid.Column="1" Content="Далее" Width="100" Height="30" HorizontalAlignment="Right"/>
+
+                    <Button Grid.Column="0" Content="Назад" Width="100" Height="30" HorizontalAlignment="Left" Click="BackFlightButton_Click"/>
+                    <Button Grid.Column="1" Content="Далее" Width="100" Height="30" HorizontalAlignment="Right" Click="NextFlightButton_Click"/>
                 </Grid>
             </StackPanel>
         </Grid>
